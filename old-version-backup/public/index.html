@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certification Central App</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="mesh-bg"></div>
+    
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="header-left">
+                <img src="width_550-giusto.png" alt="Logo" class="dashboard-logo">
+                <div>
+                    <h1 style="margin:0;">Certification Central</h1>
+                    <div class="subtitle">Automazione & Verifica</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div id="statusBadgeHeader" class="status-badge">SYNCING...</div>
+                <a href="/api/logout" class="status-badge offline" style="text-decoration: none; cursor: pointer; background: rgba(239, 68, 68, 0.1); border-color: var(--error-color); color: var(--error-color);">
+                    <i class="fa-solid fa-power-off"></i> ESCI
+                </a>
+            </div>
+        </header>
+
+        <!-- STATS GRID -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-icon"><i class="fa-solid fa-file-contract"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">Totali Emessi</div>
+                    <div class="stat-value" id="statTotal">0</div>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">Emessi Oggi</div>
+                    <div class="stat-value" id="statToday">0</div>
+                </div>
+            </div>
+            <div class="stat-card purple">
+                <div class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div class="stat-info">
+                    <div class="stat-label">Ultimo Check</div>
+                    <div class="stat-value" id="lastCheckTime" style="font-size: 1.25rem;">--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN GENERATION AREA (CENTRAL) -->
+        <div class="glass-card" style="padding: 40px; margin-bottom: 32px;">
+            <h2 style="margin-bottom: 30px;"><i class="fa-solid fa-wand-sparkles"></i> Generazione Manuale Certificato</h2>
+            <form id="manualForm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; align-items: end;">
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Nome e Cognome</label>
+                    <input type="text" id="manualName" placeholder="Es. Mario Rossi" required class="input-field" />
+                </div>
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Email Destinatario</label>
+                    <input type="email" id="manualEmail" placeholder="mario.rossi@azienda.it" required class="input-field" />
+                </div>
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Data Emissione</label>
+                    <input type="date" id="manualDate" required class="input-field" />
+                </div>
+                <div class="input-group" style="margin:0;">
+                    <label class="input-label">Tipologia Corso</label>
+                    <select id="courseType" class="input-field">
+                        <option value="DIPENDENTI">DIPENDENTI (Base)</option>
+                        <option value="CSIRT">CSIRT (Avanzato)</option>
+                    </select>
+                </div>
+                
+                <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                    <div id="manualStatus" style="font-size: 0.9rem; font-weight: 500;"></div>
+                    <div style="display: flex; gap: 12px;">
+                        <button type="button" id="downloadBtn" class="btn btn-outline" style="padding: 12px 20px;">
+                            <i class="fa-solid fa-file-pdf"></i> SOLO PDF
+                        </button>
+                        <button type="button" id="sendBtn" class="btn btn-primary" style="padding: 12px 30px;">
+                            <i class="fa-solid fa-paper-plane"></i> GENERA & INVIA <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem; margin-left: 5px;"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- SECONDARY GRID -->
+        <div class="main-grid">
+            <!-- LEFT COLUMN: SYSTEM & BULK -->
+            <div style="display: flex; flex-direction: column; gap: 32px;">
+                <!-- SYSTEM STATUS -->
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-microchip"></i> Stato Sistema</h2>
+                    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="stat-label" style="font-size: 0.8rem; color: var(--text-secondary);">Stato Servizio</span>
+                            <span class="status-badge running" id="statusBadgeCard">RUNNING</span>
+                        </div>
+                    </div>
+                    <a href="/api/download-csv" class="btn btn-outline" style="width: 100%; font-size: 0.85rem;">
+                        <i class="fa-solid fa-download"></i> Scarica Registro CSV
+                    </a>
+                </div>
+
+                <!-- BULK UPLOAD -->
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-file-csv"></i> Caricamento Massivo</h2>
+                    <div id="dropZone" style="border: 2px dashed var(--glass-border); border-radius: 16px; padding: 24px; text-align: center; cursor: pointer;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.5rem; color: var(--text-muted); margin-bottom: 10px;"></i>
+                        <div style="font-size: 0.85rem;">Trascina CSV o clicca qui</div>
+                        <input type="file" id="bulkFileInput" accept=".csv" style="display: none;" />
+                    </div>
+                    <div id="bulkStatus" style="margin-top: 15px; font-size: 0.85rem; display: none;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span id="bulkProgressLabel">...</span>
+                            <span id="bulkPercent">0%</span>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.05); height: 6px; border-radius: 3px; overflow: hidden;">
+                            <div id="bulkProgressBar" style="background: var(--accent-gradient); width: 0%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <button id="processBulkBtn" class="btn btn-primary" style="width: 100%; margin-top: 15px; display: none; font-size: 0.85rem;">
+                        AVVIA ELABORAZIONE
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: RECORDS & LOGS -->
+            <div style="display: flex; flex-direction: column; gap: 32px;">
+                <!-- CSV REGISTRY -->
+                <div class="glass-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h2 style="margin:0;"><i class="fa-solid fa-database"></i> Registro Storico</h2>
+                        <input type="text" id="searchCert" placeholder="Cerca..." class="input-field" style="width: 180px; padding: 6px 12px; font-size: 0.8rem;" />
+                    </div>
+                    <div class="table-container" style="max-height: 400px;">
+                        <table id="csvTable">
+                            <thead>
+                                <tr>
+                                    <th>Nominativo</th>
+                                    <th>Data</th>
+                                    <th>ID</th>
+                                    <th>Tipo</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SYSTEM LOGS -->
+                <div class="glass-card">
+                    <h2><i class="fa-solid fa-terminal"></i> Console</h2>
+                    <div class="logs-container" id="logsContainer" style="height: 180px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                const status = data.status.toLowerCase();
+                const statusClass = 'status-badge ' + (status === 'running' ? 'running' : 'offline');
+                const statusText = data.status.toUpperCase();
+                const badgeHeader = document.getElementById('statusBadgeHeader');
+                const badgeCard = document.getElementById('statusBadgeCard');
+                if (badgeHeader) { badgeHeader.innerText = statusText; badgeHeader.className = statusClass; }
+                if (badgeCard) { badgeCard.innerText = statusText; badgeCard.className = statusClass; }
+                if (data.stats) {
+                    document.getElementById('statTotal').innerText = data.stats.total;
+                    document.getElementById('statToday').innerText = data.stats.today;
+                }
+                if (data.lastCheckTime) {
+                    const date = new Date(data.lastCheckTime);
+                    document.getElementById('lastCheckTime').innerText = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchCsvRecords() {
+            try {
+                const searchTerm = document.getElementById('searchCert').value.toLowerCase();
+                const res = await fetch('/api/csv-records');
+                const data = await res.json();
+                const tbody = document.querySelector('#csvTable tbody');
+                tbody.innerHTML = '';
+                const filtered = data.filter(rec => rec.name.toLowerCase().includes(searchTerm) || rec.id.toLowerCase().includes(searchTerm));
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 20px; color: var(--text-muted);">Nessun record.</td></tr>`;
+                    return;
+                }
+                filtered.forEach(rec => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight: 600; color: #fff;">${rec.name}</td>
+                        <td>${rec.date}</td>
+                        <td><span class="id-badge">${rec.id}</span></td>
+                        <td><span style="font-size: 0.7rem; opacity: 0.7;">${rec.type}</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        async function fetchLogs() {
+            try {
+                const res = await fetch('/api/logs');
+                const lines = await res.json();
+                const container = document.getElementById('logsContainer');
+                const isScrolledToBottom = container.scrollHeight - container.clientHeight <= container.scrollTop + 50;
+                container.innerHTML = '';
+                lines.forEach(line => {
+                    const div = document.createElement('div');
+                    div.className = `log-line ${line.toLowerCase().includes('error') ? 'error' : (line.toLowerCase().includes('warn') ? 'warn' : 'info')}`;
+                    div.innerText = line;
+                    container.appendChild(div);
+                });
+                if (isScrolledToBottom) container.scrollTop = container.scrollHeight;
+            } catch (e) { console.error(e); }
+        }
+
+        function setDefaultDate() {
+            const dateInput = document.getElementById('manualDate');
+            if (dateInput) {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                dateInput.value = `${year}-${month}-${day}`;
+            }
+        }
+
+        async function handleManual(action) {
+            const name = document.getElementById('manualName').value;
+            const email = document.getElementById('manualEmail').value;
+            const date = document.getElementById('manualDate').value;
+            const courseType = document.getElementById('courseType').value;
+            const manualStatus = document.getElementById('manualStatus');
+            if (!name || !date || (action === 'send' && !email)) {
+                manualStatus.style.color = 'var(--error)';
+                manualStatus.innerText = 'Compila i campi richiesti.';
+                return;
+            }
+            manualStatus.style.color = 'var(--accent-primary)';
+            manualStatus.innerText = 'Elaborazione...';
+            const formattedDate = date.includes('-') ? date.split('-').reverse().join('/') : date;
+            
+            try {
+                const endpoint = action === 'send' ? '/api/manual-generate-send' : '/api/test-certificate';
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, date: formattedDate, courseType })
+                });
+                if (!response.ok) throw new Error('Errore generazione');
+                if (action === 'download') {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a'); a.href = url; a.download = `Attestato_${name}.pdf`;
+                    document.body.appendChild(a); a.click(); a.remove();
+                }
+                manualStatus.style.color = 'var(--success)';
+                manualStatus.innerText = 'Completato! ✅';
+                updateAll();
+            } catch (err) {
+                manualStatus.style.color = 'var(--error)';
+                manualStatus.innerText = 'Errore.';
+            }
+        }
+
+        const dropZone = document.getElementById('dropZone');
+        const bulkFileInput = document.getElementById('bulkFileInput');
+        const bulkStatus = document.getElementById('bulkStatus');
+        const bulkProgressBar = document.getElementById('bulkProgressBar');
+        const bulkPercent = document.getElementById('bulkPercent');
+        const bulkProgressLabel = document.getElementById('bulkProgressLabel');
+        const processBulkBtn = document.getElementById('processBulkBtn');
+        let bulkRecords = [];
+
+        dropZone.onclick = () => bulkFileInput.click();
+        bulkFileInput.onchange = (e) => handleBulkFile(e.target.files[0]);
+        function handleBulkFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== '');
+                bulkRecords = [];
+                lines.forEach(line => {
+                    const cols = line.split(';');
+                    if (cols.length >= 3 && !line.toLowerCase().includes('nome;')) {
+                        bulkRecords.push({ name: cols[0].trim(), email: cols[1].trim(), date: cols[2].trim(), courseType: cols[3] ? cols[3].trim() : 'DIPENDENTI' });
+                    }
+                });
+                if (bulkRecords.length > 0) {
+                    dropZone.innerHTML = `<i class="fa-solid fa-check" style="color:var(--success)"></i> ${bulkRecords.length} record trovati.`;
+                    processBulkBtn.style.display = 'block';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        processBulkBtn.onclick = async () => {
+            processBulkBtn.disabled = true;
+            bulkStatus.style.display = 'block';
+            
+            const formatDate = (dateStr) => {
+                if (!dateStr.includes('-')) return dateStr;
+                const [y, m, d] = dateStr.split('-');
+                return `${d}/${m}/${y}`;
+            };
+
+            for (let i = 0; i < bulkRecords.length; i++) {
+                const percent = Math.round(((i + 1) / bulkRecords.length) * 100);
+                bulkProgressLabel.innerText = `Elaborazione ${i+1}/${bulkRecords.length}`;
+                bulkProgressBar.style.width = `${percent}%`;
+                bulkPercent.innerText = `${percent}%`;
+                
+                const record = { ...bulkRecords[i] };
+                record.date = formatDate(record.date);
+
+                try {
+                    await fetch('/api/manual-generate-send', { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json' }, 
+                        body: JSON.stringify(record) 
+                    });
+                } catch (err) {
+                    console.error('Errore nel bulk:', err);
+                }
+                
+                // Pausa di sicurezza di 1 secondo tra un invio e l'altro
+                await new Promise(r => setTimeout(r, 1000));
+                updateAll();
+            }
+            bulkProgressLabel.innerText = 'Elaborazione completata! ✅';
+            processBulkBtn.disabled = false;
+        };
+
+        function updateAll() { fetchStatus(); fetchCsvRecords(); fetchLogs(); }
+        document.getElementById('downloadBtn').onclick = () => handleManual('download');
+        document.getElementById('sendBtn').onclick = () => handleManual('send');
+        document.getElementById('searchCert').oninput = fetchCsvRecords;
+        setDefaultDate();
+        updateAll();
+        setInterval(updateAll, 5000);
+
+        // Registrazione Service Worker per PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW error:', err));
+            });
+        }
+    </script>
+</body>
+</html>

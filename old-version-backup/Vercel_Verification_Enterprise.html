@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifica Certificato - Amministratori di Sistema</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --bg-dark: #020617;
+            --accent-primary: #00f2ff;
+            --accent-secondary: #0066ff;
+            --accent-gradient: linear-gradient(135deg, #00f2ff 0%, #0066ff 100%);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --glass-card: rgba(15, 23, 42, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .mesh-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(at 0% 0%, rgba(0, 242, 255, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 102, 255, 0.1) 0px, transparent 50%),
+                linear-gradient(to bottom, #020617, #010b1a);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .glass-card {
+            background: var(--glass-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
+        }
+
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            margin: 10px 0;
+        }
+
+        .cert-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            text-align: left;
+            border-left: 3px solid #10b981;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        #loading { font-size: 1.2rem; color: var(--accent-primary); }
+    </style>
+</head>
+<body>
+    <div class="mesh-bg"></div>
+    <div class="container">
+        <div class="glass-card" id="mainCard">
+            <img src="data:image/png;base64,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" style="max-width: 180px; margin-bottom: 25px; display: block; margin-left: auto; margin-right: auto; filter: drop-shadow(0 0 10px rgba(0,242,255,0.3));"><div class="logo">Certificazioni <span style="color:var(--accent-primary)">Enterprise</span></div>
+            
+            <div id="loading">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Verifica in corso...
+            </div>
+
+            <div id="result" style="display: none;">
+                <!-- Content will be injected here -->
+            </div>
+        </div>
+        
+        <div class="footer">
+            &copy; 2026 Amministratori di Sistema - Portale Verifica Ufficiale
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURAZIONE SUPABASE (Sostituisci con i tuoi dati se diversi)
+        const SUPABASE_URL = 'https://ohraltkpawbjhalxdrxy.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_QY3wlKINnVE9GaDff7pLoQ_yC8fe7aS'; 
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        async function verify() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const certId = urlParams.get('id');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+
+            if (!certId) {
+                showError("ID certificato mancante nell'URL.");
+                return;
+            }
+
+            try {
+                const { data, error } = await _supabase
+                    .from('certificates')
+                    .select('*')
+                    .eq('certificate_id', certId)
+                    .single();
+
+                if (error || !data) {
+                    showError("Certificato non trovato nel registro ufficiale.");
+                } else {
+                    showSuccess(data);
+                }
+            } catch (err) {
+                showError("Errore durante la connessione al database.");
+            }
+        }
+
+        function showSuccess(data) {
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            loading.style.display = 'none';
+            result.style.display = 'block';
+
+            result.innerHTML = `
+                <div class="status-icon success">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h1>Attestato Valido</h1>
+                <p style="color:var(--text-secondary)">Il documento è autentico e registrato.</p>
+                
+                <div class="cert-info">
+                    <div class="info-label">Intestato a</div>
+                    <div class="info-value">${data.name}</div>
+                    
+                    <div class="info-label">Data Emissione</div>
+                    <div class="info-value">${data.date}</div>
+                    
+                    <div class="info-label">Tipo Corso</div>
+                    <div class="info-value">${data.course_type}</div>
+
+                    <div class="info-label">ID Univoco</div>
+                    <div style="font-family:monospace; color:#10b981">${data.certificate_id}</div>
+                </div>
+            `;
+        }
+
+        function showError(msg) {
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            loading.style.display = 'none';
+            result.style.display = 'block';
+
+            result.innerHTML = `
+                <div class="status-icon error">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </div>
+                <h1>Verifica Fallita</h1>
+                <p style="color:var(--text-secondary)">${msg}</p>
+                <div style="margin-top:20px;">
+                    <a href="mailto:info@amministratoridisistema.it" style="color:var(--accent-primary); text-decoration:none;">Contatta il supporto</a>
+                </div>
+            `;
+        }
+
+        verify();
+    </script>
+</body>
+</html>

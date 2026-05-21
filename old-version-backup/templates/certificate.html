@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8" />
+
+  <!-- FONT ELEGANTE -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    .page {
+      position: relative;
+      width: 297mm;
+      height: 210mm;
+      overflow: hidden;
+
+      background: url("https://res.cloudinary.com/dopnfcmga/image/upload/v1770819898/Blue_Modern_Participation_Certificate_6_mry6jc.png") no-repeat center center;
+      background-size: cover;
+      /* Assicura che l'immagine copra interamente il foglio senza distorcersi */
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+
+      color: #ffffff;
+    }
+
+    /* ===== NOME COGNOME ===== */
+    .name {
+      position: absolute;
+      top: 75mm;
+      /* 🔼 sopra la linea */
+      left: 0;
+      right: 0;
+      text-align: center;
+
+      font-family: 'Playfair Display', Cormorant Garamond;
+      font-size: 13mm;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== DATA ===== */
+    .date {
+      position: absolute;
+      left: 42mm;
+      bottom: 60mm;
+
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 5mm;
+      font-weight: 700;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== ID ATTESTATO ===== */
+    .id {
+      position: absolute;
+      right: 10mm;
+      bottom: 19mm;
+
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 3.5mm;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="name">{{NAME}}</div>
+    <div class="date">{{DATE}}</div>
+    <div class="id">ID ATTESTATO: {{ID}}</div>
+  </div>
+</body>
+
+</html>

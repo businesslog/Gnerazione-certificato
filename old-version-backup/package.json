@@ -1,0 +1,22 @@
+{
+  "name": "certificate-generator",
+  "version": "1.0.0",
+  "description": "Automated certificate generation from Outlook emails",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.1.0",
+    "@azure/msal-node": "^2.6.4",
+    "@microsoft/microsoft-graph-client": "^3.0.7",
+    "@supabase/supabase-js": "^2.105.4",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-session": "^1.19.0",
+    "isomorphic-fetch": "^3.0.0",
+    "puppeteer": "^22.6.0",
+    "qrcode": "^1.5.4",
+    "winston": "^3.13.0"
+  }
+}

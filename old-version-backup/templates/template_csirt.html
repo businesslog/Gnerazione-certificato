@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8" />
+
+  <!-- FONTS -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@400;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    .page {
+      position: relative;
+      width: 297mm;
+      height: 210mm;
+      overflow: hidden;
+
+      background: url("{{BG_BASE64}}") no-repeat center center;
+      background-size: cover;
+      /* Assicura che l'immagine copra interamente il foglio senza distorcersi */
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+
+      color: #ffffff;
+    }
+
+    /* ===== NOME COGNOME ===== */
+    .name {
+      position: absolute;
+      top: 75mm;
+      /* 🔼 sopra la linea */
+      left: 0;
+      right: 0;
+      text-align: center;
+
+      font-family: 'Playfair Display', Cormorant Garamond;
+      font-size: 13mm;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== DATA ===== */
+    .date {
+      position: absolute;
+      left: 32mm;
+      width: 48mm;
+      bottom: 60mm;
+      text-align: center;
+
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 5mm;
+      font-weight: 700;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== ID ATTESTATO ===== */
+    .id {
+      position: absolute;
+      right: 10mm;
+      bottom: 19mm;
+
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 3.5mm;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===== CORSO ===== */
+    .course-title {
+      position: absolute;
+      top: 122mm;
+      /* Spostato più in basso */
+      left: 0;
+      right: 0;
+      text-align: center;
+
+      font-family: 'Montserrat', sans-serif;
+      font-size: 5.5mm;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      line-height: 1.5;
+      text-transform: uppercase;
+
+      color: #f0f0f0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+      color: #f0f0f0;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ===== QR CODE ===== */
+    .qr-code {
+      position: absolute;
+      left: 5mm;
+      bottom: 5mm;
+      width: 18mm;
+      height: 18mm;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="name">{{NAME}}</div>
+    <div class="course-title">CORSO NIS2 IT / CSIRT / CYBER<br>DIRETTIVA (UE) 2022/2555 – NIS2</div>
+    <div class="date">{{DATE}}</div>
+    <div class="id">ID ATTESTATO: {{ID}}</div>
+    <img src="{{QR_BASE64}}" class="qr-code">
+  </div>
+</body>
+
+</html>
